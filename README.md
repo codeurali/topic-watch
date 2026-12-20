@@ -17,7 +17,7 @@ Generic keyword/topic monitoring engine. Polls news, web search, RSS feeds, and 
 - Python 3.10+
 - A running [SearXNG](https://docs.searxng.org/) instance (for web/news queries)
 - A Telegram bot token + chat ID, and/or a Green API account (for WhatsApp)
-- Optional: a [twitterapi.io](https://twitterapi.io) API key for Twitter/X search
+- Optional: for X search and timelines, set `TOPIC_WATCH_X_PROVIDER=blipbird` and `BLIPBIRD_API_KEY`. [TwitterAPI.io](https://twitterapi.io/) shut down on 2026-12-19.
 
 ---
 
@@ -67,7 +67,7 @@ All fields are optional — unset fields default to empty lists / sane defaults.
 | `excluded_url_patterns` | list | Python regex patterns matched against `url title` — skip if matched |
 | `search_queries.news` | list | Queries sent to Google News RSS |
 | `search_queries.web` | list | Queries sent to SearXNG |
-| `search_queries.twitter` | list | Queries sent to twitterapi.io search |
+| `search_queries.twitter` | list | Queries sent to X advanced search |
 | `search_queries.mobilization` | list | Additional queries sent to SearXNG |
 | `hostile_rss_feeds` | list | RSS feed URLs fetched directly (filtered post-fetch) |
 | `news_rss_feeds` | list | Same, but source_type tagged as `news_rss` |
@@ -203,7 +203,8 @@ The JSON output format (required for web queries) is pre-enabled in `searxng/set
 | `GREEN_API_INSTANCE` | For WhatsApp | Green API instance ID |
 | `GREEN_API_TOKEN` | For WhatsApp | Green API token |
 | `GREEN_API_CHAT_ID` | For WhatsApp | Target WhatsApp chat ID |
-| `TWITTERAPIO_KEY` | For Twitter | twitterapi.io API key |
+| `TOPIC_WATCH_X_PROVIDER` | Optional | Set to `blipbird` to migrate just the X sources |
+| `BLIPBIRD_API_KEY` | For Blipbird | Separate from the legacy `TWITTERAPIO_KEY`. One page per query or account per run, billed by posts returned before the two-day filter and deduplication. Remove the selector and both X keys to skip X reads. |
 | `GRAFANA_LOKI_URL` | Optional | Loki push endpoint |
 | `GRAFANA_LOKI_USER` | Optional | Loki basic-auth user |
 | `GRAFANA_CLOUD_TOKEN` | Optional | Loki basic-auth token |

@@ -59,7 +59,7 @@ Environment variables (set in .env or environment):
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID     — Telegram bot
   GREEN_API_INSTANCE, GREEN_API_TOKEN,
     GREEN_API_CHAT_ID                       — WhatsApp via Green API
-  TWITTERAPIO_KEY                           — twitterapi.io key (for Twitter search)
+  TOPIC_WATCH_X_PROVIDER=blipbird           — opt in to X search and timelines with BLIPBIRD_API_KEY
   SEARX_BASE                                — SearXNG base URL (default: http://127.0.0.1:8889)
   GRAFANA_LOKI_URL, GRAFANA_LOKI_USER,
     GRAFANA_CLOUD_TOKEN                     — Grafana Loki (optional)

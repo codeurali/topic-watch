@@ -106,7 +106,10 @@ def build_queries(cfg: dict) -> list[tuple[str, str]]:
 def collect(session: requests.Session, cfg: dict, env: dict) -> list[Item]:
     """Fetch all sources, filter, deduplicate, and return classified Items."""
     searx_base = env.get("SEARX_BASE", "").strip()
-    twitter_key = env.get("TWITTERAPIO_KEY", "").strip()
+    blipbird = env.get("TOPIC_WATCH_X_PROVIDER", "").strip() == "blipbird"
+    twitter_key = env.get("BLIPBIRD_API_KEY" if blipbird else "TWITTERAPIO_KEY", "").strip()
+    if blipbird and not twitter_key:
+        print("WARN X sources skipped: BLIPBIRD_API_KEY is missing")
     discovered = datetime.now(UTC).isoformat()
     collected: list[Item] = []
     seen: set = set()
@@ -121,9 +124,9 @@ def collect(session: requests.Session, cfg: dict, env: dict) -> list[Item]:
                     continue  # SEARX_BASE not configured -- skip silently
                 raw_items = F.fetch_searx_json(query, session, searx_base)
             elif kind == "twitter":
-                raw_items = F.fetch_twitter_search(query, session, twitter_key)
+                raw_items = F.fetch_twitter_search(query, session, twitter_key, blipbird=blipbird)
             elif kind == "twitter_timeline":
-                raw_items = F.fetch_twitter_timeline(query, session, twitter_key)
+                raw_items = F.fetch_twitter_timeline(query, session, twitter_key, blipbird=blipbird)
             elif kind == "rss_feed":
                 raw_items = F.fetch_rss_direct(query, session)
             elif kind == "news_rss":

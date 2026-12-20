@@ -221,21 +221,23 @@ def fetch_news_rss_direct(url: str, session: requests.Session) -> list[dict]:
     return items
 
 
-# ── Twitter / X via twitterapi.io ────────────────────────────────────────────
+# ── Twitter / X ────────────────────────────────────────────
 
-def fetch_twitter_search(query: str, session: requests.Session, api_key: str) -> list[dict]:
-    """Search tweets via twitterapi.io advanced search (requires TWITTERAPIO_KEY)."""
+def fetch_twitter_search(query: str, session: requests.Session, api_key: str, *, blipbird: bool = False) -> list[dict]:
+    """Read one Latest search page."""
     if not api_key:
         return []
+    host = "api.blipbird.com" if blipbird else "api.twitterapi.io"
     try:
         resp = requests.get(
-            "https://api.twitterapi.io/twitter/tweet/advanced_search",
+            f"https://{host}/twitter/tweet/advanced_search",
             params={"query": query, "queryType": "Latest"},
             headers={"x-api-key": api_key},
+            allow_redirects=False,
             timeout=TIMEOUT,
         )
-        if resp.status_code == 401:
-            print("WARN twitterapio: invalid API key (401)", file=sys.stderr)
+        if resp.status_code != 200:
+            print(f"WARN {host}: HTTP {resp.status_code}", file=sys.stderr)
             return []
         resp.raise_for_status()
         cutoff = _now() - timedelta(days=2)
@@ -259,28 +261,31 @@ def fetch_twitter_search(query: str, session: requests.Session, api_key: str) ->
             })
         return results
     except Exception as exc:
-        print(f"WARN twitterapio search [{query[:60]}]: {exc}", file=sys.stderr)
+        print(f"WARN {host} search [{query[:60]}]: {exc}", file=sys.stderr)
         return []
 
 
-def fetch_twitter_timeline(account: str, session: requests.Session, api_key: str) -> list[dict]:
-    """Fetch recent tweets from a specific account via twitterapi.io."""
+def fetch_twitter_timeline(account: str, session: requests.Session, api_key: str, *, blipbird: bool = False) -> list[dict]:
+    """Read one account timeline page."""
     if not api_key:
         return []
+    host = "api.blipbird.com" if blipbird else "api.twitterapi.io"
     try:
         resp = requests.get(
-            "https://api.twitterapi.io/twitter/user/last_tweets",
+            f"https://{host}/twitter/user/last_tweets",
             params={"userName": account},
             headers={"x-api-key": api_key},
+            allow_redirects=False,
             timeout=TIMEOUT,
         )
-        if resp.status_code == 401:
-            print("WARN twitterapio: invalid API key (401)", file=sys.stderr)
+        if resp.status_code != 200:
+            print(f"WARN {host}: HTTP {resp.status_code}", file=sys.stderr)
             return []
         resp.raise_for_status()
         cutoff = _now() - timedelta(days=2)
         results: list[dict] = []
-        for t in resp.json().get("tweets", []):
+        page = resp.json()
+        for t in page.get("tweets") or (page.get("data") or {}).get("tweets", []):
             author = t.get("author") or {}
             username = author.get("userName", account)
             tweet_id = t.get("id", "")
@@ -299,7 +304,7 @@ def fetch_twitter_timeline(account: str, session: requests.Session, api_key: str
             })
         return results
     except Exception as exc:
-        print(f"WARN twitterapio timeline [{account}]: {exc}", file=sys.stderr)
+        print(f"WARN {host} timeline [{account}]: {exc}", file=sys.stderr)
         return []
 
 
